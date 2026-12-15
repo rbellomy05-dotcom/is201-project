@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neville Arena Shootout | Auburn Basketball Arcade</title>
+  <style>
+    :root {
+      --navy: #0c2340;
+      --navy-dark: #07162a;
+      --navy-light: #163761;
+      --orange: #dd550c;
+      --orange-bright: #f27420;
+      --gold: #f6a454;
+      --cream: #fff9f2;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #17345b 0%, var(--navy-dark) 72%);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      width: 100%;
+      background-color: rgba(7, 22, 42, 0.95);
+      border-bottom: 3px solid var(--orange);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-badge {
+      background: var(--orange);
+      color: var(--white);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background-color: rgba(221, 85, 12, 0.22);
+      color: var(--gold);
+    }
+
+    /* Main Arcade Container */
+    .arcade-wrap {
+      width: min(960px, 95%);
+      margin: 22px auto 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-bar h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+
+    .title-bar h1 span {
+      color: var(--orange-bright);
+    }
+
+    .subtitle {
+      color: #c5d4e8;
+      font-size: 0.95rem;
+      margin-top: 2px;
+    }
+
+    /* Mode & Utility Controls */
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, background-color 0.2s, border-color 0.2s;
+      color: var(--white);
+      background: var(--navy-light);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+    }
+
+    .btn.active {
+      background: var(--orange);
+      border-color: var(--gold);
+      box-shadow: 0 4px 14px rgba(221, 85, 12, 0.4);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* Scoreboard HUD */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      background: rgba(7, 22, 42, 0.9);
+      border: 2px solid rgba(246, 164, 84, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-box {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 8px 6px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #a9bed9;
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.orange {
+      color: var(--orange-bright);
+    }
+
+    .stat-value.gold {
+      color: var(--gold);
+    }
+
+    .stat-value.danger {
+      color: #ff5c5c;
+    }
+
+    /* Game Stage */
+    .stage-container {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid var(--orange);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      background: #0a1b33;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 900 / 520;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Start / Game Over Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 22, 42, 0.84);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay-card {
+      background: linear-gradient(160deg, var(--navy), var(--navy-dark));
+      border: 2px solid var(--orange);
+      border-radius: 18px;
+      padding: 28px 34px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .overlay-tag {
+      display: inline-block;
+      background: rgba(221, 85, 12, 0.2);
+      border: 1px solid var(--orange-bright);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .overlay h2 {
+      font-size: 1.9rem;
+      margin-bottom: 8px;
+      color: var(--white);
+    }
+
+    .overlay p {
+      color: #cfe0f5;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .final-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .final-stat {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 10px 6px;
+    }
+
+    .final-stat strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+
+    .final-stat span {
+      font-size: 0.75rem;
+      color: #b7cae2;
+      text-transform: uppercase;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, var(--orange), var(--orange-bright));
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 12px 32px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(221, 85, 12, 0.45);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-play:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(221, 85, 12, 0.6);
+    }
+
+    /* Instructions Footer Card */
+    .how-to {
+      background: rgba(7, 22, 42, 0.75);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: #d6e4f5;
+    }
+
+    .how-to strong {
+      color: var(--gold);
+    }
+
+    @media (max-width: 700px) {
+      .scoreboard {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .stat-value {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <div class="nav-brand">
+      WAR EAGLE ARCADE
+      <span class="nav-badge">Neville Arena</span>
+    </div>
+    <div class="nav-links">
+      <a href="scratch.html">Back to Scratch Page</a>
+      <a href="index.html">Professional Site &amp; Resume</a>
+    </div>
+  </nav>
+
+  <main class="arcade-wrap">
+    <div class="title-bar">
+      <div>
+        <h1>Neville Arena <span>Shootout</span></h1>
+        <p class="subtitle">Beat the 60-second clock, drain Money Balls, and ignite The Jungle.</p>
+      </div>
+      <div class="controls-row">
+        <button class="btn active" id="modeArcade">60s Arcade</button>
+        <button class="btn" id="modeJungle">The Jungle (Pro)</button>
+        <button class="btn btn-ghost" id="btnSound">Sound: ON</button>
+        <button class="btn btn-ghost" id="btnRestart">Restart</button>
+      </div>
+    </div>
+
+    <div class="scoreboard">
+      <div class="stat-box">
+        <div class="stat-label">Score</div>
+        <div class="stat-value orange" id="hudScore">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Clock</div>
+        <div class="stat-value" id="hudTime">60.0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Streak</div>
+        <div class="stat-value gold" id="hudStreak">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">FG %</div>
+        <div class="stat-value" id="hudPct">0%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">High Score</div>
+        <div class="stat-value gold" id="hudBest">0</div>
+      </div>
+    </div>
+
+    <div class="stage-container">
+      <canvas id="gameCanvas" width="900" height="520"></canvas>
+
+      <div class="overlay" id="overlay">
+        <div class="overlay-card" id="overlayCard">
+          <span class="overlay-tag" id="overlayTag">Auburn Basketball Challenge</span>
+          <h2 id="overlayTitle">Welcome to Neville Arena</h2>
+          <p id="overlayText">
+            Aim with your mouse (or Up/Down keys), hold Click or Spacebar to charge your shot power, and release to fire. Every 5th shot is a double-point <strong>War Eagle Money Ball</strong>!
+          </p>
+          <div class="final-stats" id="finalStats" style="display: none;">
+            <div class="final-stat">
+              <strong id="endScore">0</strong>
+              <span>Points</span>
+            </div>
+            <div class="final-stat">
+              <strong id="endStreak">0</strong>
+              <span>Best Streak</span>
+            </div>
+            <div class="final-stat">
+              <strong id="endPct">0%</strong>
+              <span>Accuracy</span>
+            </div>
+          </div>
+          <button class="btn-play" id="btnStart">Tip Off!</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-to">
+      <div><strong>Controls:</strong> Move mouse (or Up/Down) to aim &bull; Hold Click or Spacebar to charge &bull; Release to shoot</div>
+      <div><strong>Bonuses:</strong> Swish (+1) &bull; Every 5th Shot = 2x Money Ball &bull; 3+ Streak = On Fire!</div>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // HUD elements
+    const hudScore = document.getElementById("hudScore");
+    const hudTime = document.getElementById("hudTime");
+    const hudStreak = document.getElementById("hudStreak");
+    const hudPct = document.getElementById("hudPct");
+    const hudBest = document.getElementById("hudBest");
+
+    // Overlay & buttons
+    const overlay = document.getElementById("overlay");
+    const overlayTag = document.getElementById("overlayTag");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayText = document.getElementById("overlayText");
+    const finalStats = document.getElementById("finalStats");
+    const endScore = document.getElementById("endScore");
+    const endStreak = document.getElementById("endStreak");
+    const endPct = document.getElementById("endPct");
+
+    const btnStart = document.getElementById("btnStart");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnSound = document.getElementById("btnSound");
+    const modeArcadeBtn = document.getElementById("modeArcade");
+    const modeJungleBtn = document.getElementById("modeJungle");
+
+    // Physics & Court Constants
+    const W = canvas.width;
+    const H = canvas.height;
+    const FLOOR_Y = 465;
+    const GRAVITY = 980;
+    const BALL_RADIUS = 16;
+    const MIN_POWER = 540;
+    const MAX_POWER = 1090;
+
+    // Shot spots across the court
+    const SPOTS = [
+      { name: "FREE THROW", x: 420, y: 350, pts: 2 },
+      { name: "MID-RANGE", x: 325, y: 365, pts: 2 },
+      { name: "3-POINT ARC", x: 225, y: 360, pts: 3 },
+      { name: "DEEP LOGO 3", x: 135, y: 348, pts: 4 }
+    ];
+
+    // Sound Engine (Web Audio API — zero external files)
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, endFreq, duration, type = "sine", volume = 0.14) {
+      if (!soundEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSwishSound(isMoney) {
+      playTone(540, 880, 0.16, "triangle", 0.16);
+      setTimeout(() => playTone(760, 1180, 0.18, "sine", 0.14), 70);
+      if (isMoney) {
+        setTimeout(() => playTone(1046, 1568, 0.24, "triangle", 0.16), 140);
+      }
+    }
+
+    function playRimSound() {
+      playTone(230, 110, 0.09, "square", 0.08);
+    }
+
+    function playBoardSound() {
+      playTone(155, 75, 0.08, "triangle", 0.12);
+    }
+
+    function playBuzzerSound() {
+      playTone(145, 132, 0.7, "sawtooth", 0.14);
+      playTone(149, 136, 0.7, "sawtooth", 0.12);
+    }
+
+    // Game State
+    let mode = "arcade"; // "arcade" | "jungle"
+    let running = false;
+    let gameOver = false;
+    let timeLeft = 60.0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let makes = 0;
+    let attempts = 0;
+    let shotCounter = 1;
+    let spotIndex = 0;
+    let wind = 0; // horizontal acceleration in Pro mode
+
+    // Hoop state
+    const hoop = {
+      baseX: 760,
+      baseY: 215,
+      x: 760,
+      y: 215,
+      rimHalf: 29,
+      rimRadius: 4.5,
+      boardOffsetX: 35,
+      boardTop: -70,
+      boardHeight: 108,
+      netSway: 0,
+      movePhase: 0
+    };
+
+    // Ball state
+    const ball = {
+      x: SPOTS[0].x,
+      y: SPOTS[0].y,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      spin: 0,
+      inFlight: false,
+      scored: false,
+      hitRim: false,
+      hitBoard: false,
+      bounces: 0,
+      resetTimer: 0,
+      isMoney: false,
+      trail: []
+    };
+
+    // Aim & Power Charge
+    let aimAngle = -0.92; // ~ -53 deg
+    let charging = false;
+    let powerVal = 0; // 0 to 1
+    let powerDir = 1;
+
+    // Visual Effects
+    let particles = [];
+    let popups = [];
+    let keys = { up: false, down: false };
+
+    // Pre-generate arena crowd silhouettes for clean performance
+    const crowd = [];
+    for (let row = 0; row < 3; row++) {
+      for (let i = 0; i < 42; i++) {
+        crowd.push({
+          x: 15 + i * 22 + (row % 2) * 10,
+          y: 280 + row * 28,
+          r: 8 + (i % 3),
+          color: (i + row) % 3 === 0 ? "#dd550c" : (i + row) % 2 === 0 ? "#1f477a" : "#ffffff",
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function getBestKey() {
+      return mode === "jungle" ? "auburn_hoops_best_jungle" : "auburn_hoops_best_arcade";
+    }
+
+    function loadHighScore() {
+      const saved = parseInt(localStorage.getItem(getBestKey()) || "0", 10);
+      hudBest.textContent = isNaN(saved) ? "0" : saved;
+      return isNaN(saved) ? 0 : saved;
+    }
+
+    function saveHighScore(newScore) {
+      const currentBest = loadHighScore();
+      if (newScore > currentBest) {
+        localStorage.setItem(getBestKey(), String(newScore));
+        hudBest.textContent = String(newScore);
+        return true;
+      }
+      return false;
+    }
+
+    function updateHUD() {
+      hudScore.textContent = score;
+      hudTime.textContent = Math.max(0, timeLeft).toFixed(1);
+      hudTime.classList.toggle("danger", timeLeft <= 10 && running);
+      hudStreak.textContent = streak >= 3 ? `${streak} 🔥` : streak;
+      const pct = attempts > 0 ? Math.round((makes / attempts) * 100) : 0;
+      hudPct.textContent = `${pct}%`;
+    }
+
+    function loadNextBall(changeSpot = true) {
+      if (changeSpot) {
+        // Rotate through court spots to keep shots fresh
+        spotIndex = (shotCounter - 1) % SPOTS.length;
+      }
+      const spot = SPOTS[spotIndex];
+      ball.x = spot.x;
+      ball.y = spot.y;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.spin = 0;
+      ball.inFlight = false;
+      ball.scored = false;
+      ball.hitRim = false;
+      ball.hitBoard = false;
+      ball.bounces = 0;
+      ball.resetTimer = 0;
+      ball.isMoney = shotCounter % 5 === 0;
+      ball.trail = [];
+
+      // Set subtle arena wind in Pro mode
+      if (mode === "jungle") {
+        wind = Math.round((Math.random() * 140 - 70));
+      } else {
+        wind = 0;
+      }
+
+      // Smart default aim angle based on distance
+      aimAngle = spotIndex >= 2 ? -0.84 : -0.96;
+      charging = false;
+      powerVal = 0;
+      powerDir = 1;
+    }
+
+    function startGame() {
+      initAudio();
+      running = true;
+      gameOver = false;
+      timeLeft = 60.0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      makes = 0;
+      attempts = 0;
+      shotCounter = 1;
+      hoop.x = hoop.baseX;
+      hoop.y = hoop.baseY;
+      hoop.movePhase = 0;
+      particles = [];
+      popups = [];
+      loadHighScore();
+      loadNextBall(true);
+      updateHUD();
+      overlay.classList.add("hidden");
+    }
+
+    function endGame() {
+      running = false;
+      gameOver = true;
+      charging = false;
+      playBuzzerSound();
+      const isNewRecord = saveHighScore(score);
+      const pct = attempts > 0 ? Math.round((makes / attempts) * 100) : 0;
+
+      overlayTag.textContent = isNewRecord ? "New Neville Arena Record!" : "Buzzer Sounded";
+      overlayTitle.textContent = isNewRecord ? "WAR EAGLE! NEW HIGH SCORE!" : "Final Buzzer!";
+      overlayText.textContent =
+        score >= 35
+          ? "Elite shooting display — The Jungle is going crazy!"
+          : score >= 18
+          ? "Solid outing on the Plains. Ready to run it back?"
+          : "Shake off the rust and lock in for another round.";
+
+      endScore.textContent = score;
+      endStreak.textContent = bestStreak;
+      endPct.textContent = `${pct}%`;
+      finalStats.style.display = "grid";
+      btnStart.textContent = "Play Again";
+      overlay.classList.remove("hidden");
+    }
+
+    function addPopup(text, x, y, color = "#f6a454", size = 22) {
+      popups.push({ text, x, y, vy: -52, life: 1.15, maxLife: 1.15, color, size });
+    }
+
+    function spawnParticles(x, y, count, colors) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 70 + Math.random() * 210;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 60,
+          r: 3 + Math.random() * 4,
+          color: colors[i % colors.length],
+          life: 0.75 + Math.random() * 0.45,
+          maxLife: 1.1
+        });
+      }
+    }
+
+    function launchBall() {
+      if (!running || ball.inFlight) return;
+      const speed = MIN_POWER + powerVal * (MAX_POWER - MIN_POWER);
+      ball.vx = Math.cos(aimAngle) * speed;
+      ball.vy = Math.sin(aimAngle) * speed;
+      ball.spin = -6 - powerVal * 7;
+      ball.inFlight = true;
+      charging = false;
+      attempts++;
+      updateHUD();
+      playTone(210, 320, 0.08, "sine", 0.08);
+    }
+
+    function collideCircle(cx, cy, cr, restitution = 0.65) {
+      const dx = ball.x - cx;
+      const dy = ball.y - cy;
+      const dist = Math.hypot(dx, dy);
+      const minDist = BALL_RADIUS + cr;
+      if (dist < minDist && dist > 0.001) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = minDist - dist;
+        ball.x += nx * overlap;
+        ball.y += ny * overlap;
+
+        const vn = ball.vx * nx + ball.vy * ny;
+        if (vn < 0) {
+          ball.vx -= (1 + restitution) * vn * nx;
+          ball.vy -= (1 + restitution) * vn * ny;
+          ball.spin = (Math.random() - 0.5) * 10;
+          ball.hitRim = true;
+          playRimSound();
+        }
+      }
+    }
+
+    function updatePhysics(dt) {
+      // Hoop motion in Pro mode or when player heats up in Arcade mode
+      const shouldMove = mode === "jungle" || (running && (score >= 15 || timeLeft <= 25));
+      if (running && shouldMove) {
+        const speed = mode === "jungle" ? 1.85 : 1.05;
+        hoop.movePhase += dt * speed;
+        hoop.y = hoop.baseY + Math.sin(hoop.movePhase) * (mode === "jungle" ? 36 : 22);
+        if (mode === "jungle") {
+          hoop.x = hoop.baseX + Math.cos(hoop.movePhase * 0.7) * 32;
+        }
+      }
+
+      // Decay net sway
+      hoop.netSway *= Math.pow(0.08, dt);
+
+      // Keyboard aim adjustments
+      if (running && !ball.inFlight) {
+        if (keys.up) aimAngle = Math.max(-1.42, aimAngle - 1.35 * dt);
+        if (keys.down) aimAngle = Math.min(-0.34, aimAngle + 1.35 * dt);
+      }
+
+      // Charge power bar smoothly
+      if (running && charging && !ball.inFlight) {
+        powerVal += powerDir * dt * 1.12;
+        if (powerVal >= 1) {
+          powerVal = 1;
+          powerDir = -1;
+        } else if (powerVal <= 0) {
+          powerVal = 0;
+          powerDir = 1;
+        }
+      }
+
+      // Ball physics with substeps to prevent tunneling
+      if (ball.inFlight) {
+        const substeps = 4;
+        const subDt = dt / substeps;
+
+        for (let s = 0; s < substeps; s++) {
+          const prevY = ball.y;
+          ball.vx += wind * subDt;
+          ball.vy += GRAVITY * subDt;
+          ball.x += ball.vx * subDt;
+          ball.y += ball.vy * subDt;
+          ball.angle += ball.spin * subDt;
+
+          // Backboard collision
+          const boardX = hoop.x + hoop.boardOffsetX;
+          const boardTop = hoop.y + hoop.boardTop;
+          const boardBottom = boardTop + hoop.boardHeight;
+
+          if (
+            ball.y + BALL_RADIUS > boardTop &&
+            ball.y - BALL_RADIUS < boardBottom &&
+            ball.x + BALL_RADIUS > boardX &&
+            ball.x - BALL_RADIUS < boardX + 12 &&
+            ball.vx > 0
+          ) {
+            ball.x = boardX - BALL_RADIUS;
+            ball.vx = -ball.vx * 0.62;
+            ball.vy *= 0.86;
+            ball.hitBoard = true;
+            playBoardSound();
+          }
+
+          // Front & back rim collisions
+          const rimLeftX = hoop.x - hoop.rimHalf;
+          const rimRightX = hoop.x + hoop.rimHalf;
+          collideCircle(rimLeftX, hoop.y, hoop.rimRadius, 0.58);
+          collideCircle(rimRightX, hoop.y, hoop.rimRadius, 0.58);
+
+          // Check basket made
+          if (
+            !ball.scored &&
+            prevY <= hoop.y &&
+            ball.y > hoop.y &&
+            ball.x > rimLeftX + 5 &&
+            ball.x < rimRightX - 5 &&
+            ball.vy > 0
+          ) {
+            ball.scored = true;
+            ball.vx *= 0.35;
+            hoop.netSway = 1.0;
+
+            makes++;
+            streak++;
+            if (streak > bestStreak) bestStreak = streak;
+
+            const spot = SPOTS[spotIndex];
+            let ptsEarned = spot.pts;
+            const isSwish = !ball.hitRim && !ball.hitBoard;
+
+            if (isSwish) ptsEarned += 1;
+            if (ball.isMoney) ptsEarned *= 2;
+            if (streak >= 5) ptsEarned += 2;
+
+            score += ptsEarned;
+            updateHUD();
+            playSwishSound(ball.isMoney);
+
+            let callout = `+${ptsEarned}`;
+            if (ball.isMoney) callout = `MONEY BALL! +${ptsEarned}`;
+            else if (isSwish) callout = `SWISH! +${ptsEarned}`;
+            else if (ball.hitBoard) callout = `BANK! +${ptsEarned}`;
+
+            addPopup(callout, hoop.x - 10, hoop.y - 34, ball.isMoney ? "#f6a454" : "#ffffff", 24);
+            if (streak === 3) addPopup("HEATING UP!", hoop.x - 10, hoop.y - 68, "#f27420", 20);
+            if (streak >= 5) addPopup("WAR EAGLE ON FIRE!", hoop.x - 20, hoop.y - 68, "#ff9e2c", 22);
+
+            spawnParticles(
+              hoop.x,
+              hoop.y + 12,
+              ball.isMoney || streak >= 3 ? 28 : 16,
+              ["#dd550c", "#f6a454", "#ffffff", "#0c2340"]
+            );
+          }
+
+          // Floor bounce
+          if (ball.y + BALL_RADIUS > FLOOR_Y) {
+            ball.y = FLOOR_Y - BALL_RADIUS;
+            ball.vy = -ball.vy * 0.52;
+            ball.vx *= 0.82;
+            ball.bounces++;
+          }
+        }
+
+        // Save ball trail (extra fiery when on a 3+ streak or Money Ball)
+        ball.trail.push({ x: ball.x, y: ball.y });
+        if (ball.trail.length > 14) ball.trail.shift();
+
+        // Determine when to reset for next shot
+        const offScreen = ball.x > W + 50 || ball.x < -50 || ball.y > H + 50;
+        if (ball.scored || ball.bounces >= 1 || offScreen) {
+          ball.resetTimer += dt;
+          if (ball.resetTimer >= (ball.scored ? 0.5 : 0.45) || offScreen) {
+            if (!ball.scored) {
+              streak = 0;
+              updateHUD();
+            }
+            shotCounter++;
+            if (running) loadNextBall(true);
+          }
+        }
+      }
+
+      // Particles & popups
+      particles = particles.filter((p) => {
+        p.vy += 450 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        return p.life > 0;
+      });
+
+      popups = popups.filter((pop) => {
+        pop.y += pop.vy * dt;
+        pop.life -= dt;
+        return pop.life > 0;
+      });
+    }
+
+    // Drawing Helpers
+    function drawArena(nowSec) {
+      // Upper arena rafters gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+      bg.addColorStop(0, "#071426");
+      bg.addColorStop(0.6, "#10294b");
+      bg.addColorStop(1, "#183963");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, FLOOR_Y);
+
+      // Overhead arena spotlights
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const lx = 150 + i * 210;
+        const grad = ctx.createRadialGradient(lx, 12, 8, lx, 12, 220);
+        grad.addColorStop(0, "rgba(255, 245, 225, 0.28)");
+        grad.addColorStop(1, "rgba(255, 245, 225, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(lx - 220, 0, 440, 260);
+      }
+      ctx.restore();
+
+      // Championship / Neville Arena Jumbotron Banner
+      ctx.fillStyle = "rgba(7, 22, 42, 0.85)";
+      ctx.strokeStyle = "#dd550c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(270, 20, 360, 46, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#f6a454";
+      ctx.font = "800 16px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("NEVILLE ARENA  •  THE JUNGLE", 450, 49);
+
+      // Wind indicator in Pro mode
+      if (mode === "jungle") {
+        ctx.fillStyle = "rgba(12, 35, 64, 0.85)";
+        ctx.strokeStyle = "#f6a454";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(24, 22, 165, 38, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 13px Segoe UI, sans-serif";
+        ctx.textAlign = "left";
+        const arrow = wind > 10 ? "→→" : wind < -10 ? "←←" : "CALM";
+        ctx.fillText(`DRAFT: ${arrow} ${Math.abs(Math.round(wind / 10))}`, 38, 46);
+      }
+
+      // Animated student section crowd
+      const cheerBoost = streak >= 3 ? 4.5 : 1.5;
+      crowd.forEach((c) => {
+        const bounce = Math.sin(nowSec * (3 + cheerBoost) + c.phase) * cheerBoost;
+        ctx.fillStyle = c.color;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y + bounce, c.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Baseline navy wall
+      ctx.fillStyle = "#0c2340";
+      ctx.fillRect(0, 382, W, FLOOR_Y - 382);
+      ctx.fillStyle = "#dd550c";
+      ctx.fillRect(0, 382, W, 5);
+
+      // Court branding text on baseline wall
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.font = "900 32px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("WAR EAGLE", 250, 434);
+      ctx.fillText("AUBURN TIGERS", 580, 434);
+
+      // Hardwood floor
+      const floorGrad = ctx.createLinearGradient(0, FLOOR_Y, 0, H);
+      floorGrad.addColorStop(0, "#d89c5d");
+      floorGrad.addColorStop(1, "#b47439");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+
+      // Court lines & spot markers
+      ctx.strokeStyle = "#0c2340";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, FLOOR_Y);
+      ctx.lineTo(W, FLOOR_Y);
+      ctx.stroke();
+
+      SPOTS.forEach((sp, idx) => {
+        const isCurrent = idx === spotIndex;
+        ctx.fillStyle = isCurrent ? "#dd550c" : "rgba(12, 35, 64, 0.45)";
+        ctx.beginPath();
+        ctx.ellipse(sp.x, FLOOR_Y + 14, isCurrent ? 28 : 18, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isCurrent) {
+          ctx.fillStyle = "#0c2340";
+          ctx.font = "800 12px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          const label = ball.isMoney ? `${sp.name} (${sp.pts * 2} PTS MONEY!)` : `${sp.name} (${sp.pts} PTS)`;
+          ctx.fillText(label, sp.x, FLOOR_Y + 37);
+        }
+      });
+    }
+
+    function drawHoopBack() {
+      const boardX = hoop.x + hoop.boardOffsetX;
+      const boardTop = hoop.y + hoop.boardTop;
+
+      // Support pole
+      ctx.fillStyle = "#1c2838";
+      ctx.fillRect(boardX + 12, hoop.y - 10, 46, 14);
+      ctx.fillRect(boardX + 46, hoop.y - 10, 18, FLOOR_Y - (hoop.y - 10));
+
+      // Backboard (glass + orange shooter's square)
+      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.strokeStyle = "#0c2340";
+      ctx.lineWidth = 3;
+      ctx.fillRect(boardX, boardTop, 10, hoop.boardHeight);
+      ctx.strokeRect(boardX, boardTop, 10, hoop.boardHeight);
+
+      ctx.fillStyle = "#dd550c";
+      ctx.fillRect(boardX - 1, hoop.y - 28, 5, 32);
+
+      // Back rim connector
+      ctx.strokeStyle = "#dd550c";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(hoop.x + hoop.rimHalf, hoop.y);
+      ctx.lineTo(boardX, hoop.y);
+      ctx.stroke();
+    }
+
+    function drawNetAndFrontRim() {
+      const leftX = hoop.x - hoop.rimHalf;
+      const rightX = hoop.x + hoop.rimHalf;
+      const netBottomY = hoop.y + 48;
+      const sway = Math.sin(performance.now() * 0.025) * 10 * hoop.netSway;
+
+      // Crisp white mesh net
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.lineWidth = 2;
+      const cols = 6;
+      for (let i = 0; i <= cols; i++) {
+        const t = i / cols;
+        const topX = leftX + t * (rightX - leftX);
+        const botX = leftX + 10 + t * (rightX - leftX - 20) + sway;
+        ctx.beginPath();
+        ctx.moveTo(topX, hoop.y + 2);
+        ctx.lineTo(botX, netBottomY);
+        ctx.stroke();
+      }
+      // Cross diamonds
+      for (let r = 1; r <= 3; r++) {
+        const frac = r / 4;
+        const y = hoop.y + frac * 46;
+        const lx = leftX + frac * 10 + sway * frac;
+        const rx = rightX - frac * 10 + sway * frac;
+        ctx.beginPath();
+        ctx.moveTo(lx, y);
+        ctx.lineTo(rx, y);
+        ctx.stroke();
+      }
+
+      // Front rim bar
+      ctx.strokeStyle = "#e85d04";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(leftX, hoop.y);
+      ctx.lineTo(rightX, hoop.y);
+      ctx.stroke();
+    }
+
+    function drawAimPreview() {
+      if (!running || ball.inFlight) return;
+
+      const previewSpeed = charging
+        ? MIN_POWER + powerVal * (MAX_POWER - MIN_POWER)
+        : 760;
+
+      const vx = Math.cos(aimAngle) * previewSpeed;
+      const vy = Math.sin(aimAngle) * previewSpeed;
+
+      // Dotted initial trajectory arc (first ~0.48s)
+      const dots = charging ? 11 : 7;
+      for (let i = 1; i <= dots; i++) {
+        const t = i * 0.044;
+        const px = ball.x + vx * t + 0.5 * wind * t * t;
+        const py = ball.y + vy * t + 0.5 * GRAVITY * t * t;
+        const alpha = (1 - i / (dots + 2)) * (charging ? 0.92 : 0.45);
+
+        ctx.fillStyle = ball.isMoney
+          ? `rgba(246, 164, 84, ${alpha})`
+          : `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(px, py, charging ? 4.2 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Vertical Power Gauge beside the ball
+      const barX = ball.x - 42;
+      const barY = ball.y - 46;
+      const barW = 12;
+      const barH = 92;
+
+      ctx.fillStyle = "rgba(7, 22, 42, 0.8)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, barH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      if (charging) {
+        const fillH = Math.max(4, powerVal * (barH - 4));
+        const grad = ctx.createLinearGradient(0, barY + barH, 0, barY);
+        grad.addColorStop(0, "#2ec4b6");
+        grad.addColorStop(0.55, "#f6a454");
+        grad.addColorStop(1, "#dd550c");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(barX + 2, barY + barH - fillH - 2, barW - 4, fillH, 4);
+        ctx.fill();
+      }
+    }
+
+    function drawBall() {
+      // Trail
+      ball.trail.forEach((pt, idx) => {
+        const frac = (idx + 1) / ball.trail.length;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, BALL_RADIUS * frac * 0.72, 0, Math.PI * 2);
+        if (streak >= 3) {
+          ctx.fillStyle = `rgba(242, 116, 32, ${frac * 0.45})`;
+        } else if (ball.isMoney) {
+          ctx.fillStyle = `rgba(246, 164, 84, ${frac * 0.38})`;
+        } else {
+          ctx.fillStyle = `rgba(255, 255, 255, ${frac * 0.22})`;
+        }
+        ctx.fill();
+      });
+
+      ctx.save();
+      ctx.translate(ball.x, ball.y);
+      ctx.rotate(ball.angle);
+
+      // Glow when on fire
+      if (streak >= 3) {
+        ctx.shadowColor = "#f27420";
+        ctx.shadowBlur = 18;
+      }
+
+      // Sphere base
+      const grad = ctx.createRadialGradient(-5, -5, 3, 0, 0, BALL_RADIUS);
+      if (ball.isMoney) {
+        // Auburn Navy & Orange Money Ball
+        grad.addColorStop(0, "#f6a454");
+        grad.addColorStop(0.55, "#dd550c");
+        grad.addColorStop(1, "#0c2340");
+      } else {
+        grad.addColorStop(0, "#ff9248");
+        grad.addColorStop(0.65, "#dd550c");
+        grad.addColorStop(1, "#8d2f00");
+      }
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, BALL_RADIUS, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Basketball seams
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = ball.isMoney ? "#ffffff" : "#1c1c1c";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, BALL_RADIUS - 0.8, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-BALL_RADIUS, 0);
+      ctx.lineTo(BALL_RADIUS, 0);
+      ctx.moveTo(0, -BALL_RADIUS);
+      ctx.lineTo(0, BALL_RADIUS);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      particles.forEach((p) => {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      popups.forEach((pop) => {
+        ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+        ctx.font = `900 ${pop.size}px Segoe UI, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#07162a";
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // Main Animation Loop
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (running) {
+        timeLeft -= dt;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateHUD();
+          endGame();
+        } else {
+          updateHUD();
+        }
+      }
+
+      updatePhysics(dt);
+
+      ctx.clearRect(0, 0, W, H);
+      drawArena(now / 1000);
+      drawHoopBack();
+      drawAimPreview();
+      drawBall();
+      drawNetAndFrontRim();
+      drawEffects();
+
+      requestAnimationFrame(loop);
+    }
+
+    // Pointer / Mouse / Touch Input
+    function updateAimFromPointer(clientX, clientY) {
+      if (!running || ball.inFlight) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = ((clientX - rect.left) / rect.width) * W;
+      const my = ((clientY - rect.top) / rect.height) * H;
+      const dx = mx - ball.x;
+      const dy = my - ball.y;
+      if (dx > 8) {
+        const ang = Math.atan2(dy, dx);
+        aimAngle = Math.max(-1.42, Math.min(-0.32, ang));
+      }
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      updateAimFromPointer(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!running || ball.inFlight) return;
+      initAudio();
+      updateAimFromPointer(e.clientX, e.clientY);
+      charging = true;
+      powerVal = 0.08;
+      powerDir = 1;
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (charging && running && !ball.inFlight) {
+        launchBall();
+      }
+    });
+
+    // Keyboard Support (Spacebar to charge/shoot, Up/Down to aim)
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowUp" || e.code === "KeyW") {
+        keys.up = true;
+        e.preventDefault();
+      }
+      if (e.code === "ArrowDown" || e.code === "KeyS") {
+        keys.down = true;
+        e.preventDefault();
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!running && !gameOver) {
+          startGame();
+          return;
+        }
+        if (running && !ball.inFlight && !charging) {
+          initAudio();
+          charging = true;
+          powerVal = 0.08;
+          powerDir = 1;
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowUp" || e.code === "KeyW") keys.up = false;
+      if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = false;
+      if (e.code === "Space" && charging && running && !ball.inFlight) {
+        launchBall();
+      }
+    });
+
+    // UI Buttons
+    btnStart.addEventListener("click", startGame);
+    btnRestart.addEventListener("click", startGame);
+
+    btnSound.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      btnSound.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+    });
+
+    modeArcadeBtn.addEventListener("click", () => {
+      mode = "arcade";
+      modeArcadeBtn.classList.add("active");
+      modeJungleBtn.classList.remove("active");
+      loadHighScore();
+      if (running) startGame();
+    });
+
+    modeJungleBtn.addEventListener("click", () => {
+      mode = "jungle";
+      modeJungleBtn.classList.add("active");
+      modeArcadeBtn.classList.remove("active");
+      loadHighScore();
+      if (running) startGame();
+    });
+
+    // Initial render setup
+    loadHighScore();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
