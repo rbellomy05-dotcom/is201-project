@@ -1,0 +1,139 @@
+.accent-link {
+  color: var(--auburn-amber);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.accent-link:hover {
+  color: #ffffff;
+}
+
+/* Resume layout */
+.resume-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.resume-card {
+  background: var(--surface);
+  border: 1.5px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.resume-category {
+  font-family: var(--font-heading);
+  font-size: 1.65rem;
+  color: var(--auburn-navy);
+  padding-bottom: 0.55rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 2px solid rgba(221, 85, 12, 0.22);
+}
+
+.resume-entry {
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.35rem;
+  border-bottom: 1px dashed rgba(12, 35, 64, 0.14);
+}
+
+.resume-entry:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.resume-entry-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 0.45rem;
+}
+
+.resume-org {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  color: var(--auburn-navy);
+}
+
+.resume-org a {
+  color: var(--auburn-orange);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resume-org a:hover {
+  color: var(--auburn-navy);
+}
+
+.resume-role {
+  font-weight: 700;
+  color: var(--auburn-orange);
+  font-size: 1.05rem;
+}
+
+.resume-meta {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.resume-bullets {
+  padding-left: 1.35rem;
+  margin-top: 0.5rem;
+  color: var(--text-muted);
+}
+
+.resume-bullets li {
+  margin-bottom: 0.35rem;
+}
+
+/* Highlighted deal callout inside Concordia Capital */
+.resume-subblock {
+  margin-top: 0.9rem;
+  padding: 0.95rem 1.15rem;
+  background: var(--bg-cream);
+  border-left: 4px solid var(--auburn-orange);
+  border-radius: 10px;
+}
+
+.resume-subblock-title {
+  font-weight: 700;
+  color: var(--auburn-navy);
+  margin-bottom: 0.35rem;
+}
+
+/* Awards & Interests pill tags */
+.resume-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.resume-tags li {
+  background: var(--bg-warm-tint);
+  border: 1.5px solid rgba(221, 85, 12, 0.25);
+  color: var(--auburn-navy);
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 680px) {
+  .resume-card {
+    padding: 1.35rem;
+  }
+
+  .resume-meta {
+    text-align: left;
+  }
+}
